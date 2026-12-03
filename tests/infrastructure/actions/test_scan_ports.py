@@ -1,7 +1,7 @@
 from unittest.mock import Mock
 
 from domain.observations import OpenPort
-from infrastructure.actions.scan_ports import scan_ports
+from infrastructure.actions.scan_ports import ScanPorts
 
 
 def test_scan_ports():
@@ -24,7 +24,8 @@ def test_scan_ports():
     </nmaprun>
     """
 
-    observation = scan_ports("192.0.0.10", runner=nmap_runner)
+    action = ScanPorts("192.0.0.10", runner=nmap_runner)
+    observation = action.run()
 
     nmap_runner.scan.assert_called_once_with("192.0.0.10")
 

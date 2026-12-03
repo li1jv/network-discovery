@@ -5,13 +5,19 @@ import dns.resolver
 from domain.observations.dns_observation import DnsObservation
 
 
-def resolve_dns(domain: str, resolver: Any) -> DnsObservation:
-    if resolver is None:
-        resolver = dns.resolver.Resolver()
-    answers = resolver.resolve(
-        domain, "A"
-    )  # A	Maps a domain to an IPv4 address	192.0.2.10
+class ResolveDns:
+    def __init__(self, domain: str, resolver: Any):
+        if resolver is None:
+            self._resolver = dns.resolver.Resolver()
+        else:
+            self._resolver = resolver
+        self._domain = domain
 
-    addresses = tuple(answer.to_text() for answer in answers)
+    def run(self) -> DnsObservation:
+        answers = self._resolver.resolve(
+            self._domain, "A"
+        )  # A	Maps a domain to an IPv4 address	192.0.2.10
 
-    return DnsObservation(domain=domain, addresses=addresses)
+        addresses = tuple(answer.to_text() for answer in answers)
+
+        return DnsObservation(domain=self._domain, addresses=addresses)
