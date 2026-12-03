@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "network-discovery"
+version = "0.1.0"
+description = "A graph-based network discovery proof of concept"
+requires-python = ">=3.11"
+dependencies = [
+ "dnspython"
+ ]
+
+[project.optional-dependencies]
+dev = [
+"pytest",
+"python-lsp-server",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
+
+[tool.mypy]
+strict = true
+mypy_path = "src"
+explicit_package_bases = true
