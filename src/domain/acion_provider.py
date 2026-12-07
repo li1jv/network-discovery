@@ -1,7 +1,7 @@
 from networkx import MultiDiGraph
 
 from domain.credentials.ssh_credentials_repository import SshCredentialsRepository
-from domain.node_relationships import belongs_to_network, resolves_to_ip
+from domain.node_relationships import get_network, resolves_to_ip
 from domain.types import NodeType
 
 
@@ -14,7 +14,8 @@ def action_provider(
         match node_type:
             case NodeType.IP_ADDRESS:
                 if credentials_repository.get(node) is not None:
-                    if belongs_to_network(graph, node):
+                    network: str = get_network(graph, node)
+                    if network is not None:
                         possible_actions.append(
                             "NEIGHBOUR_SCAN SUBNETWORK FROM " + node
                         )

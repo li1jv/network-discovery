@@ -3,11 +3,15 @@ from networkx import MultiDiGraph
 from domain.types import NodeType, RelationshipType
 
 
-def belongs_to_network(graph: MultiDiGraph[str], node: str) -> bool:
-    return any(
-        edge_data.get("kind") == RelationshipType.BELONGS_TO
-        and graph.nodes[target].get("kind") == NodeType.NETWORK
-        for _, target, edge_data in graph.out_edges(node, data=True)
+def get_network(graph: MultiDiGraph[str], node: str) -> str | None:
+    return next(
+        (
+            target
+            for _, target, edge_data in graph.out_edges(node, data=True)
+            if edge_data.get("kind") == RelationshipType.BELONGS_TO
+            and graph.nodes[target].get("kind") == NodeType.NETWORK
+        ),
+        None,
     )
 
 

@@ -1,6 +1,6 @@
 from networkx import MultiDiGraph
 
-from domain.node_relationships import belongs_to_network, resolves_to_ip
+from domain.node_relationships import get_network, resolves_to_ip
 from domain.types import NodeType, RelationshipType
 
 
@@ -9,13 +9,13 @@ def test_node_with_network():
     graph.add_node("192.0.0.10", kind=NodeType.IP_ADDRESS)
     graph.add_node("192.0.0.0/24", kind=NodeType.NETWORK)
     graph.add_edge("192.0.0.10", "192.0.0.0/24", kind=RelationshipType.BELONGS_TO)
-    assert belongs_to_network(graph, "192.0.0.10") == True
+    assert get_network(graph, "192.0.0.10") == "192.0.0.0/24"
 
 
 def test_node_without_network():
     graph = MultiDiGraph()
     graph.add_node("192.0.0.10", kind=NodeType.IP_ADDRESS)
-    assert belongs_to_network(graph, "192.0.0.10") == False
+    assert get_network(graph, "192.0.0.10") == None
 
 
 def test_domain_with_ip():
