@@ -10,7 +10,7 @@ from domain.types import NodeType
 from infrastructure.actions.inspect_host_network_factory import (
     InspectHostNetworkFactory,
 )
-from infrastructure.actions.resolve_dns import ResolveDns
+from infrastructure.actions.resolve_dns_factory import ResolveDnsFactory
 from infrastructure.actions.scan_neighbors import ScanNeighbors
 from infrastructure.visualisation.plot_graph import plot_graph
 
@@ -84,6 +84,13 @@ ip_a_runner.execute.return_value = """
 """
 inspect_host_network_factory = InspectHostNetworkFactory(ip_a_runner)
 
+resolver = Mock()
+resolver.resolve.return_value = [
+    Mock(to_text=Mock(return_value="93.184.216.34")),
+    Mock(to_text=Mock(return_value="93.184.216.35")),
+]
+resolver_factory = ResolveDnsFactory(resolver)
+
 # Création du domaine étudié
 main_graph.add_node("app.example.com", kind=NodeType.DOMAIN)
 plot_graph(main_graph, "Situation initiale : on s interesse au domaine app.example.com")
@@ -94,13 +101,8 @@ print(action_provider)
 print("resolve_dns de app.example.com")
 print("93.184.216.34")
 print("93.184.216.35")
-resolver = Mock()
-resolver.resolve.return_value = [
-    Mock(to_text=Mock(return_value="93.184.216.34")),
-    Mock(to_text=Mock(return_value="93.184.216.35")),
-]
 
-resolve_dns = ResolveDns("app.example.com", resolver=resolver)
+resolve_dns = resolver_factory.get("app.example.com")
 observation = resolve_dns.run()
 
 dns_graph = observation_to_graph(observation)
