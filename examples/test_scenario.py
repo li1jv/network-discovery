@@ -7,7 +7,9 @@ from domain.credentials.ssh_credentials_repository import SshCredentialsReposito
 from domain.merge_graph import merge_graphs
 from domain.observation_to_graph import observation_to_graph
 from domain.types import NodeType
-from infrastructure.actions.inspect_host_network import InspectHostNetwork
+from infrastructure.actions.inspect_host_network_factory import (
+    InspectHostNetworkFactory,
+)
 from infrastructure.actions.resolve_dns import ResolveDns
 from infrastructure.actions.scan_neighbors import ScanNeighbors
 from infrastructure.visualisation.plot_graph import plot_graph
@@ -17,32 +19,9 @@ main_graph = nx.MultiDiGraph()
 ssh_credentials_repository = SshCredentialsRepository()
 action_provider = ActionProvider(ssh_credentials_repository)
 
-# Création du domaine étudié
-main_graph.add_node("app.example.com", kind=NodeType.DOMAIN)
-plot_graph(main_graph, "Situation initiale : on s interesse au domaine app.example.com")
-
-# Résolution DNS
-action_provider.update(main_graph)
-print(action_provider)
-print("resolve_dns de app.example.com")
-print("93.184.216.34")
-print("93.184.216.35")
-resolver = Mock()
-resolver.resolve.return_value = [
-    Mock(to_text=Mock(return_value="93.184.216.34")),
-    Mock(to_text=Mock(return_value="93.184.216.35")),
-]
-
-resolve_dns = ResolveDns("app.example.com", resolver=resolver)
-observation = resolve_dns.run()
-
-dns_graph = observation_to_graph(observation)
-main_graph = merge_graphs(main_graph, dns_graph)
-plot_graph(main_graph, "On fait la résolution DNS de app.example.com")
-# Scan du réseau à partir de 93.184.216.34
-
 ip_a_runner = Mock()
 # On mocke la commande ip -j address show
+# when execute is called with 93.184.216.34, it will return :
 ip_a_runner.execute.return_value = """
 [
   {
@@ -103,10 +82,36 @@ ip_a_runner.execute.return_value = """
   }
 ]
 """
+inspect_host_network_factory = InspectHostNetworkFactory(ip_a_runner)
+
+# Création du domaine étudié
+main_graph.add_node("app.example.com", kind=NodeType.DOMAIN)
+plot_graph(main_graph, "Situation initiale : on s interesse au domaine app.example.com")
+
+# Résolution DNS
+action_provider.update(main_graph)
+print(action_provider)
+print("resolve_dns de app.example.com")
+print("93.184.216.34")
+print("93.184.216.35")
+resolver = Mock()
+resolver.resolve.return_value = [
+    Mock(to_text=Mock(return_value="93.184.216.34")),
+    Mock(to_text=Mock(return_value="93.184.216.35")),
+]
+
+resolve_dns = ResolveDns("app.example.com", resolver=resolver)
+observation = resolve_dns.run()
+
+dns_graph = observation_to_graph(observation)
+main_graph = merge_graphs(main_graph, dns_graph)
+plot_graph(main_graph, "On fait la résolution DNS de app.example.com")
+# Scan du réseau à partir de 93.184.216.34
+
 
 action_provider.update(main_graph)
 print(action_provider)
-inspect_host_network = InspectHostNetwork("93.184.216.34", ip_a_runner)
+inspect_host_network = inspect_host_network_factory.get("93.184.216.34")
 observation = inspect_host_network.run()
 dns_graph = observation_to_graph(observation)
 main_graph = merge_graphs(main_graph, dns_graph)
