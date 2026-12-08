@@ -6,12 +6,15 @@ from domain.observations.dns_observation import DnsObservation
 
 
 class ResolveDns:
-    def __init__(self, domain: str, resolver: Any):
+    def __init__(self, domain: str, resolver: Any | None = None):
         if resolver is None:
             self._resolver = dns.resolver.Resolver()
         else:
             self._resolver = resolver
         self._domain = domain
+
+    def __str__(self) -> str:
+        return "dnsresolve de " + self._domain
 
     def run(self) -> DnsObservation:
         answers = self._resolver.resolve(

@@ -23,7 +23,10 @@ plot_graph(main_graph, "Situation initiale : on s interesse au domaine app.examp
 # Résolution DNS
 print(
     "POSSIBLE ACTIONS : "
-    + ",".join(action_provider(main_graph, ssh_credentials_repository))
+    + ",".join(
+        str(action)
+        for action in action_provider(main_graph, ssh_credentials_repository)
+    )
 )
 print("resolve_dns de app.example.com")
 print("93.184.216.34")
