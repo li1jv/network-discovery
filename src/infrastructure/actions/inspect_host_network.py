@@ -6,24 +6,33 @@ from domain.observations.host_network_observation import (
     InterfaceAdress,
 )
 
-
 # TODO : type ip_a_runner
-def inspect_host_network(ip: str, ip_a_runner: Any) -> HostNetworkObservation:
-    observation = HostNetworkObservation(host_ip_address=ip)
-    interfaces = json.loads(ip_a_runner.execute(ip))
 
-    # TODO : considérer les addresses autres que IPV4
-    # TODO : vérifier la possibilité d'avoir plus d'une adresse sur une même interface
-    for interface in interfaces:
-        if interface["link_type"] == "ether":
-            for address in interface["addr_info"]:
-                if address["scope"] == "global":
-                    interface_adress = InterfaceAdress(
-                        ip_address=address["local"],
-                        prefix_length=address["prefixlen"],
-                        broadcast=address["broadcast"],
-                    )
-                    observation.appendToNetworkInterfaces(
-                        name=interface["ifname"], interface_adress=interface_adress
-                    )
-    return observation
+
+class InspectHostNetwork:
+    def __init__(self, ip: str, ip_a_runner: Any) -> None:
+        self._ip: str = ip
+        self._ip_a_runner: Any = ip_a_runner
+
+    def __str__(self) -> str:
+        return "inspecthost_network de " + self._ip
+
+    def run(self) -> HostNetworkObservation:
+        observation = HostNetworkObservation(host_ip_address=self._ip)
+        interfaces = json.loads(self._ip_a_runner.execute(self._ip))
+
+        # TODO : considérer les addresses autres que IPV4
+        # TODO : vérifier la possibilité d'avoir plus d'une adresse sur une même interface
+        for interface in interfaces:
+            if interface["link_type"] == "ether":
+                for address in interface["addr_info"]:
+                    if address["scope"] == "global":
+                        interface_adress = InterfaceAdress(
+                            ip_address=address["local"],
+                            prefix_length=address["prefixlen"],
+                            broadcast=address["broadcast"],
+                        )
+                        observation.appendToNetworkInterfaces(
+                            name=interface["ifname"], interface_adress=interface_adress
+                        )
+        return observation

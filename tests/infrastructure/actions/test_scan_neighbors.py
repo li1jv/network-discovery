@@ -1,7 +1,7 @@
 from unittest.mock import Mock
 
 from domain.observations import DiscoveredHost
-from infrastructure.actions.scan_neighbors import scan_neighbors
+from infrastructure.actions.scan_neighbors import ScanNeighbors
 
 
 def test_scan_ports():
@@ -40,7 +40,8 @@ def test_scan_ports():
 </nmaprun>
     """
 
-    observation = scan_neighbors("192.0.0.10", runner=neighbors_nmap_runner)
+    action = ScanNeighbors("192.0.0.10", runner=neighbors_nmap_runner)
+    observation = action.run()
 
     neighbors_nmap_runner.scan.assert_called_once_with("192.0.0.10")
 
