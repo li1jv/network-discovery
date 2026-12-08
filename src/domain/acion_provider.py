@@ -16,12 +16,20 @@ type Action = ResolveDns | ScanNeighbors | InspectHostNetwork
 
 
 class ActionProvider:
-    def __init__(self, credentials_repository: SshCredentialsRepository) -> None:
+    def __init__(
+        self,
+        credentials_repository: SshCredentialsRepository,
+        resolve_dns_factory: ResolveDnsFactory | None = None,
+        inspect_host_network_factory: InspectHostNetworkFactory | None = None,
+        scan_neighbors_factory: ScanNeighborsFactory | None = None,
+    ) -> None:
         self._possible_actions: list[Action] = []
         self._credentials_repository: SshCredentialsRepository = credentials_repository
-        self._inspect_host_network_factory = InspectHostNetworkFactory()
-        self._resolve_dns_factory = ResolveDnsFactory()
-        self._scan_neighbors_factory = ScanNeighborsFactory()
+        self._inspect_host_network_factory = (
+            inspect_host_network_factory or InspectHostNetworkFactory()
+        )
+        self._resolve_dns_factory = resolve_dns_factory or ResolveDnsFactory()
+        self._scan_neighbors_factory = scan_neighbors_factory or ScanNeighborsFactory()
 
     def update(self, graph: MultiDiGraph[str]) -> None:
         self._possible_actions = []
@@ -49,3 +57,9 @@ class ActionProvider:
 
     def __str__(self) -> str:
         return "POSSIBLE ACTIONS : " + ",".join(str(action) for action in self.get())
+
+    def getAction(self, command: str) -> Action:
+        for action in self._possible_actions:
+            if str(action) == command:
+                return action
+        raise ValueError("action " + command + " inconnue")

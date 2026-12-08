@@ -15,7 +15,7 @@ class InspectHostNetwork:
         self._ip_a_runner: Any = ip_a_runner
 
     def __str__(self) -> str:
-        return "nmap depuis " + self._ip + " de NETWORKTODO"
+        return "inspecthost_network de " + self._ip
 
     def run(self) -> HostNetworkObservation:
         observation = HostNetworkObservation(host_ip_address=self._ip)

@@ -14,6 +14,9 @@ class ScanNeighbors:
         self._ip = ip
         self._runner = runner
 
+    def __str__(self) -> str:
+        return "SCAN_NEIGHBORS FROM " + self._ip
+
     def run(self) -> NeighborsObservation:
         output = self._runner.scan(self._ip)
         root = ET.fromstring(output)
