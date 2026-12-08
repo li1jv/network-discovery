@@ -2,7 +2,7 @@ from unittest.mock import Mock
 
 import networkx as nx
 
-from domain.acion_provider import action_provider
+from domain.acion_provider import ActionProvider
 from domain.credentials.ssh_credentials_repository import SshCredentialsRepository
 from domain.merge_graph import merge_graphs
 from domain.observation_to_graph import observation_to_graph
@@ -15,19 +15,15 @@ from infrastructure.visualisation.plot_graph import plot_graph
 # Initialisation
 main_graph = nx.MultiDiGraph()
 ssh_credentials_repository = SshCredentialsRepository()
+action_provider = ActionProvider(ssh_credentials_repository)
 
 # Création du domaine étudié
 main_graph.add_node("app.example.com", kind=NodeType.DOMAIN)
 plot_graph(main_graph, "Situation initiale : on s interesse au domaine app.example.com")
 
 # Résolution DNS
-print(
-    "POSSIBLE ACTIONS : "
-    + ",".join(
-        str(action)
-        for action in action_provider(main_graph, ssh_credentials_repository)
-    )
-)
+action_provider.update(main_graph)
+print(action_provider)
 print("resolve_dns de app.example.com")
 print("93.184.216.34")
 print("93.184.216.35")
@@ -107,10 +103,9 @@ ip_a_runner.execute.return_value = """
   }
 ]
 """
-print(
-    "POSSIBLE ACTIONS : "
-    + ",".join(action_provider(main_graph, ssh_credentials_repository))
-)
+
+action_provider.update(main_graph)
+print(action_provider)
 inspect_host_network = InspectHostNetwork("93.184.216.34", ip_a_runner)
 observation = inspect_host_network.run()
 dns_graph = observation_to_graph(observation)
@@ -152,10 +147,8 @@ neighbors_nmap_runner.scan.return_value = """
     """
 
 print("scan_neighbors 192.0.0.10")
-print(
-    "POSSIBLE ACTIONS : "
-    + ",".join(action_provider(main_graph, ssh_credentials_repository))
-)
+action_provider.update(main_graph)
+print(action_provider)
 print(neighbors_nmap_runner.scan.return_value)
 
 scan_neighbors = ScanNeighbors("192.0.0.10", runner=neighbors_nmap_runner)
@@ -199,10 +192,8 @@ neighbors_nmap_runner.scan.return_value = """
     """
 
 print("scan_neighbors 192.0.0.10")
-print(
-    "POSSIBLE ACTIONS : "
-    + ",".join(action_provider(main_graph, ssh_credentials_repository))
-)
+action_provider.update(main_graph)
+print(action_provider)
 print(neighbors_nmap_runner.scan.return_value)
 
 scan_neighbors = ScanNeighbors("192.0.0.10", runner=neighbors_nmap_runner)
