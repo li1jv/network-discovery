@@ -217,13 +217,15 @@ plot_graph(main_graph, "After neighbor scan")
 
 # Ajout de
 # Scan de voisins à a partir de 192.0.0.11------------------------------------------------------------
-"""print("scan_neighbors 192.0.0.11")
-ssh_credentials_repository.add(SshCredentials(ip="10.2.4.23",login="login",password="password"))
+# TODO : vérifier le sens de ce second scan ...
+print("scan_neighbors 192.0.0.11")
+ssh_credentials_repository.add(
+    SshCredentials(ip="10.2.4.23", login="login", password="password")
+)
 action_provider.update(main_graph)
 print(action_provider)
-print(neighbors_nmap_runner.scan.return_value)
 
-observation = action_provider.getAction("SCAN_NEIGHBORS FROM 10.2.4.23")
+observation = action_provider.getAction("discover_hosts 10.2.4.23 10.2.4.0/24").run()
 dns_graph = observation_to_graph(observation)
 main_graph = merge_graphs(main_graph, dns_graph)
-plot_graph(main_graph, "After neighbor scan")"""
+plot_graph(main_graph, "After neighbor scan")
