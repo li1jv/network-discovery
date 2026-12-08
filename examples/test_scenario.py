@@ -11,7 +11,7 @@ from infrastructure.actions.inspect_host_network_factory import (
     InspectHostNetworkFactory,
 )
 from infrastructure.actions.resolve_dns_factory import ResolveDnsFactory
-from infrastructure.actions.scan_neighbors import ScanNeighbors
+from infrastructure.actions.scan_neighbors_factory import ScanNeighborsFactory
 from infrastructure.visualisation.plot_graph import plot_graph
 
 # Initialisation
@@ -91,36 +91,12 @@ resolver.resolve.return_value = [
 ]
 resolver_factory = ResolveDnsFactory(resolver)
 
-# Création du domaine étudié
-main_graph.add_node("app.example.com", kind=NodeType.DOMAIN)
-plot_graph(main_graph, "Situation initiale : on s interesse au domaine app.example.com")
 
-# Résolution DNS
-action_provider.update(main_graph)
-print(action_provider)
-print("resolve_dns de app.example.com")
-print("93.184.216.34")
-print("93.184.216.35")
+# ---------------------------------------------------------------------------------------
 
-resolve_dns = resolver_factory.get("app.example.com")
-observation = resolve_dns.run()
-
-dns_graph = observation_to_graph(observation)
-main_graph = merge_graphs(main_graph, dns_graph)
-plot_graph(main_graph, "On fait la résolution DNS de app.example.com")
-# Scan du réseau à partir de 93.184.216.34
-
-
-action_provider.update(main_graph)
-print(action_provider)
-inspect_host_network = inspect_host_network_factory.get("93.184.216.34")
-observation = inspect_host_network.run()
-dns_graph = observation_to_graph(observation)
-main_graph = merge_graphs(main_graph, dns_graph)
-plot_graph(main_graph, "Scan du réseau à partir de 93.184.216.34")
-# Scan de voisins à a partir de 192.0.0.10
 neighbors_nmap_runner = Mock()
-neighbors_nmap_runner.scan.return_value = """
+# must return this when called with 192.0.0.10
+scan_response_10 = """
     <nmaprun scanner="nmap" args="nmap -sn -oX - 192.168.1.0/24" start="1791968400" startstr="Wed Oct 14 10:20:00 2026" version="7.95" xmloutputversion="1.05">
   <scaninfo type="ping" protocol="arp" numservices="0" services=""/>
   <verbose level="0"/>
@@ -153,19 +129,8 @@ neighbors_nmap_runner.scan.return_value = """
 </nmaprun>
     """
 
-print("scan_neighbors 192.0.0.10")
-action_provider.update(main_graph)
-print(action_provider)
-print(neighbors_nmap_runner.scan.return_value)
-
-scan_neighbors = ScanNeighbors("192.0.0.10", runner=neighbors_nmap_runner)
-observation = scan_neighbors.run()
-dns_graph = observation_to_graph(observation)
-main_graph = merge_graphs(main_graph, dns_graph)
-plot_graph(main_graph, "After neighbor scan")
 # Scan de voisins à a partir de 192.0.0.11
-neighbors_nmap_runner = Mock()
-neighbors_nmap_runner.scan.return_value = """
+scan_response_11 = """
     <nmaprun scanner="nmap" args="nmap -sn -oX - 192.168.1.0/24" start="1791968400" startstr="Wed Oct 14 10:20:00 2026" version="7.95" xmloutputversion="1.05">
   <scaninfo type="ping" protocol="arp" numservices="0" services=""/>
   <verbose level="0"/>
@@ -198,12 +163,58 @@ neighbors_nmap_runner.scan.return_value = """
 </nmaprun>
     """
 
+scan_responses = {"192.0.0.10": scan_response_10, "192.0.0.11": scan_response_11}
+
+neighbors_nmap_runner.scan.side_effect = lambda ip: scan_responses[ip]
+
+scan_neighbors_factory = ScanNeighborsFactory(neighbors_nmap_runner)
+
+# Création du domaine étudié
+main_graph.add_node("app.example.com", kind=NodeType.DOMAIN)
+plot_graph(main_graph, "Situation initiale : on s interesse au domaine app.example.com")
+
+# Résolution DNS
+action_provider.update(main_graph)
+print(action_provider)
+print("resolve_dns de app.example.com")
+print("93.184.216.34")
+print("93.184.216.35")
+
+resolve_dns = resolver_factory.get("app.example.com")
+observation = resolve_dns.run()
+
+dns_graph = observation_to_graph(observation)
+main_graph = merge_graphs(main_graph, dns_graph)
+plot_graph(main_graph, "On fait la résolution DNS de app.example.com")
+# Scan du réseau à partir de 93.184.216.34
+
+
+action_provider.update(main_graph)
+print(action_provider)
+inspect_host_network = inspect_host_network_factory.get("93.184.216.34")
+observation = inspect_host_network.run()
+dns_graph = observation_to_graph(observation)
+main_graph = merge_graphs(main_graph, dns_graph)
+plot_graph(main_graph, "Scan du réseau à partir de 93.184.216.34")
+# Scan de voisins à a partir de 192.0.0.10
+
 print("scan_neighbors 192.0.0.10")
 action_provider.update(main_graph)
 print(action_provider)
 print(neighbors_nmap_runner.scan.return_value)
 
-scan_neighbors = ScanNeighbors("192.0.0.10", runner=neighbors_nmap_runner)
+scan_neighbors = scan_neighbors_factory.get("192.0.0.10")
+observation = scan_neighbors.run()
+dns_graph = observation_to_graph(observation)
+main_graph = merge_graphs(main_graph, dns_graph)
+plot_graph(main_graph, "After neighbor scan")
+
+print("scan_neighbors 192.0.0.10")
+action_provider.update(main_graph)
+print(action_provider)
+print(neighbors_nmap_runner.scan.return_value)
+
+scan_neighbors = scan_neighbors_factory.get("192.0.0.10")
 observation = scan_neighbors.run()
 dns_graph = observation_to_graph(observation)
 main_graph = merge_graphs(main_graph, dns_graph)
