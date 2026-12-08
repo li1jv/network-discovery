@@ -41,7 +41,7 @@ class ActionProvider:
                         network: str = get_network(graph, node)
                         if network is not None and network != "public_internet":
                             self._possible_actions.append(
-                                self._scan_neighbors_factory.get(node)
+                                self._scan_neighbors_factory.get(node, network)
                             )
                         self._possible_actions.append(
                             self._inspect_host_network_factory.get(node)

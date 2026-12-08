@@ -14,7 +14,7 @@ class ResolveDns:
         self._domain = domain
 
     def __str__(self) -> str:
-        return "dnsresolve de " + self._domain
+        return "resolve_dns " + self._domain
 
     def run(self) -> DnsObservation:
         answers = self._resolver.resolve(

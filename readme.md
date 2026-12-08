@@ -57,8 +57,8 @@ Le projet prévoit la définition d'un DSL (*Domain Specific Language*) permetta
 |---|---|
 | `resolve_dns app.fr` | Résolution DNS |
 | `scan_ports ip_publique` | Découverte des ports et services |
-| `inspect_host_network host` | Inspection de la configuration réseau d'une machine |
-| `discover_hosts 10.0.0.0/24` | Découverte des machines d'un sous-réseau |
+| `inspect_host_network host` | Inspection de la configuration réseau de host |
+| `discover_hosts host CIDR` | Découverte des machines du sous-réseau CIDR depuis host |
 
 Chaque action produit une observation susceptible d'enrichir le graphe de connaissances.
 

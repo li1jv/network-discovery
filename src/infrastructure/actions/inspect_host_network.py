@@ -15,7 +15,7 @@ class InspectHostNetwork:
         self._ip_a_runner: Any = ip_a_runner
 
     def __str__(self) -> str:
-        return "inspecthost_network de " + self._ip
+        return "inspect_host_network " + self._ip
 
     def run(self) -> HostNetworkObservation:
         observation = HostNetworkObservation(host_ip_address=self._ip)

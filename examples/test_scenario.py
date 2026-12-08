@@ -180,11 +180,11 @@ plot_graph(main_graph, "Situation initiale : on s interesse au domaine app.examp
 # Résolution DNS--------------------------------------------------------------------------------------
 action_provider.update(main_graph)
 print(action_provider)
-print("resolve_dns de app.example.com")
+print("resolve_dns app.example.com")
 print("93.184.216.34")
 print("93.184.216.35")
 
-observation = action_provider.getAction("dnsresolve de app.example.com").run()
+observation = action_provider.getAction("resolve_dns app.example.com").run()
 
 dns_graph = observation_to_graph(observation)
 main_graph = merge_graphs(main_graph, dns_graph)
@@ -196,7 +196,7 @@ ssh_credentials_repository.add(
 )
 action_provider.update(main_graph)
 print(action_provider)
-observation = action_provider.getAction("inspecthost_network de 93.184.216.34").run()
+observation = action_provider.getAction("inspect_host_network 93.184.216.34").run()
 dns_graph = observation_to_graph(observation)
 main_graph = merge_graphs(main_graph, dns_graph)
 plot_graph(main_graph, "Scan du réseau à partir de 93.184.216.34")
@@ -209,9 +209,8 @@ ssh_credentials_repository.add(
 )
 action_provider.update(main_graph)
 print(action_provider)
-print(neighbors_nmap_runner.scan.return_value)
 
-observation = action_provider.getAction("SCAN_NEIGHBORS FROM 10.2.4.25").run()
+observation = action_provider.getAction("discover_hosts 10.2.4.25 10.2.4.0/24").run()
 dns_graph = observation_to_graph(observation)
 main_graph = merge_graphs(main_graph, dns_graph)
 plot_graph(main_graph, "After neighbor scan")

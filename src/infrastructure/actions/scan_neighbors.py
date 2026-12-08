@@ -10,12 +10,13 @@ from domain.observations.neighbors_observation import (
 
 
 class ScanNeighbors:
-    def __init__(self, ip: str, runner: Any) -> None:
+    def __init__(self, ip: str, cidr: str, runner: Any) -> None:
         self._ip = ip
+        self._cidr = cidr
         self._runner = runner
 
     def __str__(self) -> str:
-        return "SCAN_NEIGHBORS FROM " + self._ip
+        return "discover_hosts " + self._ip + " " + self._cidr
 
     def run(self) -> NeighborsObservation:
         output = self._runner.scan(self._ip)
