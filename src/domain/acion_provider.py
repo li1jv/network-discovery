@@ -39,7 +39,7 @@ class ActionProvider:
                 case NodeType.IP_ADDRESS:
                     if self._credentials_repository.get(node) is not None:
                         network: str = get_network(graph, node)
-                        if network is not None:
+                        if network is not None and network != "public_internet":
                             self._possible_actions.append(
                                 self._scan_neighbors_factory.get(node)
                             )
