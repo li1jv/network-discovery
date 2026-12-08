@@ -21,7 +21,7 @@ class ScanNeighbors:
     def run(self) -> NeighborsObservation:
         output = self._runner.scan(self._ip)
         root = ET.fromstring(output)
-        observation = NeighborsObservation()
+        observation = NeighborsObservation(cidr=self._cidr)
         for host in root.findall("./host"):
             ip_address = None
             for address in host.findall("./address"):

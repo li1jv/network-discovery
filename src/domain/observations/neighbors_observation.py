@@ -13,3 +13,4 @@ class DiscoveredHost:
 @dataclass(frozen=True, kw_only=True)
 class NeighborsObservation(Observation):
     hosts: list[DiscoveredHost] = field(default_factory=list)
+    cidr: str
