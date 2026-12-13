@@ -40,7 +40,7 @@ def test_scan_ports():
 </nmaprun>
     """
 
-    action = ScanNeighbors("192.0.0.10", runner=neighbors_nmap_runner)
+    action = ScanNeighbors("192.0.0.10", "192.168.1.0/24", runner=neighbors_nmap_runner)
     observation = action.run()
 
     neighbors_nmap_runner.scan.assert_called_once_with("192.0.0.10")

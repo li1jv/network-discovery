@@ -32,6 +32,7 @@ def test_dns_observation_can_be_represented_as_graph():
 
 def test_scan_neighbor_information_can_be_represented_as_graph():
     observation = NeighborsObservation(
+        cidr="192.168.1.0/24",
         hosts=[
             DiscoveredHost(
                 status="up",
@@ -43,14 +44,14 @@ def test_scan_neighbor_information_can_be_represented_as_graph():
                 ip_address="192.168.1.10",
                 hostname="workstation.local",
             ),
-        ]
+        ],
     )
 
     graph = observation_to_graph(observation)
 
     assert (
-        graph.number_of_nodes() == 2
-    )  # TODO : pour l'instant on ne fait que représenter les IPs pas les hosts
+        graph.number_of_nodes() == 3
+    )  # TODO : Rajouter le test pour la présence du network
 
     assert graph.nodes["192.168.1.1"]["kind"] == NodeType.IP_ADDRESS
     assert graph.nodes["192.168.1.10"]["kind"] == NodeType.IP_ADDRESS

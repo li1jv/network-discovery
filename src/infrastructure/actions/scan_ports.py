@@ -9,6 +9,9 @@ class ScanPorts:
         self._ip: str = ip
         self._runner: Any = runner
 
+    def __str__(self) -> str:
+        return "scan_ports " + self._ip
+
     def run(self) -> PortsObservation:
         if self._runner == None:
             print("TODO")
