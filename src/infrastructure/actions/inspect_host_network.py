@@ -23,10 +23,12 @@ class InspectHostNetwork:
 
         # TODO : considérer les addresses autres que IPV4
         # TODO : vérifier la possibilité d'avoir plus d'une adresse sur une même interface
+
+        print(interfaces)
         for interface in interfaces:
             if interface["link_type"] == "ether":
                 for address in interface["addr_info"]:
-                    if address["scope"] == "global":
+                    if address["scope"] == "global" and address["family"] == "inet":
                         interface_adress = InterfaceAdress(
                             ip_address=address["local"],
                             prefix_length=address["prefixlen"],

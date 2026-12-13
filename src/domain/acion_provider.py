@@ -14,6 +14,7 @@ from infrastructure.actions.inspect_host_network_factory import (
 )
 from infrastructure.actions.resolve_dns import ResolveDns
 from infrastructure.actions.resolve_dns_factory import ResolveDnsFactory
+from infrastructure.actions.runners.ip_a_runner import IpARunner
 from infrastructure.actions.scan_neighbors import ScanNeighbors
 from infrastructure.actions.scan_neighbors_factory import ScanNeighborsFactory
 
@@ -31,7 +32,8 @@ class ActionProvider:
         self._possible_actions: list[Action] = []
         self._credentials_repository: SshCredentialsRepository = credentials_repository
         self._inspect_host_network_factory = (
-            inspect_host_network_factory or InspectHostNetworkFactory()
+            inspect_host_network_factory
+            or InspectHostNetworkFactory(IpARunner(credentials_repository))
         )
         self._resolve_dns_factory = resolve_dns_factory or ResolveDnsFactory()
         self._scan_neighbors_factory = scan_neighbors_factory or ScanNeighborsFactory()
@@ -62,6 +64,7 @@ class ActionProvider:
                                         ip_to_scan, network
                                     )
                                 )
+                        print("DEBUG :" + node)
                         self._possible_actions.append(
                             self._inspect_host_network_factory.get(node)
                         )
