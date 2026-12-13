@@ -1,7 +1,12 @@
 from networkx import MultiDiGraph
 
 from domain.credentials.ssh_credentials_repository import SshCredentialsRepository
-from domain.node_relationships import get_network, resolves_to_ip
+from domain.node_relationships import (
+    get_ips_from_host,
+    get_network,
+    get_related_host_from_ip,
+    resolves_to_ip,
+)
 from domain.types import NodeType
 from infrastructure.actions.inspect_host_network import InspectHostNetwork
 from infrastructure.actions.inspect_host_network_factory import (
@@ -38,11 +43,25 @@ class ActionProvider:
             match node_type:
                 case NodeType.IP_ADDRESS:
                     if self._credentials_repository.get(node) is not None:
-                        network: str = get_network(graph, node)
-                        if network is not None and network != "public_internet":
-                            self._possible_actions.append(
-                                self._scan_neighbors_factory.get(node, network)
-                            )
+                        # TODO : permettre de scanner TOUS les réseaux accessibles depuis cette ip si connus.
+                        # 1 : récupérer l'host
+                        host_related_to_ip = get_related_host_from_ip(graph, node)
+                        # 2 : récupérer toutes les ips associées à l'host s'il existe, sinon on ne considère
+                        # que l'ip accessible
+                        ips_to_scan = (
+                            get_ips_from_host(graph, host_related_to_ip)
+                            if host_related_to_ip is not None
+                            else [node]
+                        )
+                        # 3 : pour chaque ip, faire l'action suivante :
+                        for ip_to_scan in ips_to_scan:
+                            network: str = get_network(graph, ip_to_scan)
+                            if network is not None and network != "public_internet":
+                                self._possible_actions.append(
+                                    self._scan_neighbors_factory.get(
+                                        ip_to_scan, network
+                                    )
+                                )
                         self._possible_actions.append(
                             self._inspect_host_network_factory.get(node)
                         )
@@ -54,6 +73,9 @@ class ActionProvider:
 
     def get(self) -> list[Action]:
         return self._possible_actions
+
+    def getList(self) -> list[str]:
+        return [str(action) for action in self.get()]
 
     def __str__(self) -> str:
         return "POSSIBLE ACTIONS : " + ",".join(str(action) for action in self.get())

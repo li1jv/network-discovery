@@ -1,6 +1,10 @@
+import re
+import sys
 from unittest.mock import Mock
 
 import networkx as nx
+from prompt_toolkit import prompt
+from prompt_toolkit.completion import WordCompleter
 
 from domain.acion_provider import ActionProvider
 from domain.credentials.ssh_credentials import SshCredentials
@@ -178,54 +182,49 @@ main_graph.add_node("app.example.com", kind=NodeType.DOMAIN)
 plot_graph(main_graph, "Situation initiale : on s interesse au domaine app.example.com")
 
 # Résolution DNS--------------------------------------------------------------------------------------
-action_provider.update(main_graph)
-print(action_provider)
 print("resolve_dns app.example.com")
 print("93.184.216.34")
 print("93.184.216.35")
 
-observation = action_provider.getAction("resolve_dns app.example.com").run()
+while True:
+    action_provider.update(main_graph)
+    print(action_provider)
+    completer = WordCompleter(
+        action_provider.getList() + ["exit", "add_credentials"], sentence=True
+    )
 
-dns_graph = observation_to_graph(observation)
-main_graph = merge_graphs(main_graph, dns_graph)
-plot_graph(main_graph, "On fait la résolution DNS de app.example.com")
-# Scan du réseau à partir de 93.184.216.34-------------------------------------------------------------
+    command = prompt(
+        "> ",
+        completer=completer,
+        complete_while_typing=True,
+    )
+    if command == "exit":
+        sys.exit(0)
+    elif match := re.fullmatch(r"add_credentials\s+(\S+)\s+(\S+)\s+(\S+)", command):
+        ip, login, password = match.groups()
+        if ip and login and password:
+            ssh_credentials_repository.add(
+                SshCredentials(ip=ip, login=login, password=password)
+            )
+        else:
+            print("ip, login, and password must be defined")
+    else:
+        try:
+            observation = action_provider.getAction(command).run()
+            dns_graph = observation_to_graph(observation)
+            main_graph = merge_graphs(main_graph, dns_graph)
+            plot_graph(main_graph, "On fait la résolution DNS de app.example.com")
+        except ValueError as e:
+            print(e)
 
-ssh_credentials_repository.add(
-    SshCredentials(ip="93.184.216.34", login="login", password="password")
-)
-action_provider.update(main_graph)
-print(action_provider)
-observation = action_provider.getAction("inspect_host_network 93.184.216.34").run()
-dns_graph = observation_to_graph(observation)
-main_graph = merge_graphs(main_graph, dns_graph)
-plot_graph(main_graph, "Scan du réseau à partir de 93.184.216.34")
 
-# Scan de voisins à a partir de 192.0.0.10------------------------------------------------------------
-print("scan_neighbors 192.0.0.10")
-# Il faut arriver à considérer que si on a accès à une ip, on a accès à toutes les ips de l'hôte
-ssh_credentials_repository.add(
-    SshCredentials(ip="10.2.4.25", login="login", password="password")
-)
-action_provider.update(main_graph)
-print(action_provider)
-
-observation = action_provider.getAction("discover_hosts 10.2.4.25 10.2.4.0/24").run()
-dns_graph = observation_to_graph(observation)
-main_graph = merge_graphs(main_graph, dns_graph)
-plot_graph(main_graph, "After neighbor scan")
-
-# Ajout de
-# Scan de voisins à a partir de 192.0.0.11------------------------------------------------------------
-# TODO : vérifier le sens de ce second scan ...
-print("scan_neighbors 192.0.0.11")
-ssh_credentials_repository.add(
-    SshCredentials(ip="10.2.4.23", login="login", password="password")
-)
-action_provider.update(main_graph)
-print(action_provider)
-
-observation = action_provider.getAction("discover_hosts 10.2.4.23 10.2.4.0/24").run()
-dns_graph = observation_to_graph(observation)
-main_graph = merge_graphs(main_graph, dns_graph)
-plot_graph(main_graph, "After neighbor scan")
+# Scénario de test-------------------------------------------------------------
+"""
+resolve_dns app.example.com
+add_credentials 93.184.216.34 login password
+inspect_host_network 93.184.216.34
+#TODO : si on est connecté à un HOTE via une IP, on a accès à toutes les IPs
+# de l'hôte. => modifier action_provider en conséquence
+add_credentials 10.2.4.25 login password
+discover_hosts 10.2.4.25 10.2.4.0/24
+"""

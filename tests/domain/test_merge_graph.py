@@ -112,3 +112,36 @@ def test_merge_different_nodes():
     assert merged_graph.number_of_nodes() == 2
     assert merged_graph.nodes["192.0.0.10"]["kind"] == NodeType.IP_ADDRESS
     assert merged_graph.nodes["192.0.0.11"]["kind"] == NodeType.IP_ADDRESS
+
+
+def test_merge_same_host_with_different_names():
+    graph = nx.MultiDiGraph()
+    graph.add_node("192.0.0.10", kind=NodeType.IP_ADDRESS)
+    graph.add_node("eth0", kind=NodeType.NETWORK_INTERFACE)
+    graph.add_edge("eth0", "192.0.0.10", kind=RelationshipType.HAS_ADDRESS)
+
+    graph.add_node("192.0.0.11", kind=NodeType.IP_ADDRESS)
+    graph.add_node("eth1", kind=NodeType.NETWORK_INTERFACE)
+    graph.add_edge("eth1", "192.0.0.11", kind=RelationshipType.HAS_ADDRESS)
+
+    graph.add_node("host", kind=NodeType.HOST)
+
+    graph.add_edge("host", "eth0", kind=RelationshipType.HAS_INTERFACE)
+    graph.add_edge("host", "eth1", kind=RelationshipType.HAS_INTERFACE)
+
+    graph2 = nx.MultiDiGraph()
+    graph2.add_node("192.0.0.10", kind=NodeType.IP_ADDRESS)
+    graph2.add_node("eth0", kind=NodeType.NETWORK_INTERFACE)
+    graph2.add_edge("eth0", "192.0.0.10", kind=RelationshipType.HAS_ADDRESS)
+
+    graph2.add_node("192.0.0.11", kind=NodeType.IP_ADDRESS)
+    graph2.add_node("eth1", kind=NodeType.NETWORK_INTERFACE)
+    graph2.add_edge("eth1", "192.0.0.11", kind=RelationshipType.HAS_ADDRESS)
+
+    graph2.add_node("host2", kind=NodeType.HOST)
+
+    graph2.add_edge("host2", "eth0", kind=RelationshipType.HAS_INTERFACE)
+    graph2.add_edge("host2", "eth1", kind=RelationshipType.HAS_INTERFACE)
+
+    merged_graph = merge_graphs(graph, graph2)
+    assert merged_graph.number_of_nodes() == 5
