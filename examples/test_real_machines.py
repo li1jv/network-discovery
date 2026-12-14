@@ -63,6 +63,17 @@ while True:
             )
         else:
             print("ip, login, and password must be defined")
+    elif match := re.fullmatch(
+        r"test_credentials\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)", command
+    ):
+        host, target, login, password = match.groups()
+        if host and target and login and password:
+            # DOING-------------------------------------------------------------------------
+            ssh_credentials_repository.connect_with_rebound(
+                host, target, login, password
+            )
+        else:
+            print("ip, login, and password must be defined")
     else:
         try:
             observation = action_provider.getAction(command).run()
