@@ -23,4 +23,9 @@ class ResolveDns:
 
         addresses = tuple(answer.to_text() for answer in answers)
 
-        return DnsObservation(domain=self._domain, addresses=addresses)
+        return DnsObservation(
+            command=self.__str__(),
+            output=str(answers),
+            domain=self._domain,
+            addresses=addresses,
+        )

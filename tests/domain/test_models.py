@@ -30,8 +30,8 @@ def test_edge_references_nodes_by_id():
 
 
 def test_observations_receive_distinct_ids():
-    first = Observation()
-    second = Observation()
+    first = Observation(command="command", output="output")
+    second = Observation(command="command", output="output")
 
     assert first.id != second.id
     assert first.observed_at.tzinfo is not None

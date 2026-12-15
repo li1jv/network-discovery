@@ -18,8 +18,11 @@ class InspectHostNetwork:
         return "inspect_host_network " + self._ip
 
     def run(self) -> HostNetworkObservation:
-        observation = HostNetworkObservation(host_ip_address=self._ip)
-        interfaces = json.loads(self._ip_a_runner.execute(self._ip))
+        output = self._ip_a_runner.execute(self._ip)
+        observation = HostNetworkObservation(
+            command=self.__str__(), output=output, host_ip_address=self._ip
+        )
+        interfaces = json.loads(output)
 
         # TODO : considérer les addresses autres que IPV4
         # TODO : vérifier la possibilité d'avoir plus d'une adresse sur une même interface

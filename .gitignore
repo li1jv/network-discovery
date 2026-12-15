@@ -15,3 +15,6 @@ venv/
 .ruff_cache/
 .coverage
 htmlcov/
+
+# saved data
+saved_outputs/

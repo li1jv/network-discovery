@@ -28,7 +28,9 @@ class ScanPorts:
         address_value = address.get("addr")
         if address_value is None:
             raise ValueError("scan_ports : unable to parse address string")
-        observation = PortsObservation(address=address_value, ports=[])
+        observation = PortsObservation(
+            command=self.__str__(), output=output, address=address_value, ports=[]
+        )
         for port in host.findall("./ports/port"):
             service_value = None
             product_value = None
