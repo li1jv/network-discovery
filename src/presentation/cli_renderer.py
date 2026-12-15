@@ -55,4 +55,4 @@ class ConsoleCli:
         self._console.print(table)
 
     def print(self, string: str) -> None:
-        self._console.print(str)
+        self._console.print(string)
