@@ -1,7 +1,6 @@
 import re
 import sys
 
-import networkx as nx
 from networkx import MultiDiGraph
 
 from domain.acion_provider import ActionProvider
@@ -10,7 +9,6 @@ from domain.credentials.ssh_credentials_repository import SshCredentialsReposito
 from domain.merge_graph import merge_graphs
 from domain.observation_to_graph import observation_to_graph
 from domain.observations.observation import Observation
-from domain.types import NodeType
 from infrastructure.save_logs.save_logs import save_logs
 from infrastructure.visualisation.plot_graph import plot_graph
 from presentation.cli_renderer import ConsoleCli
@@ -21,11 +19,13 @@ class DiscoverySession:
         self,
         action_provider: ActionProvider,
         ssh_credentials_repository: SshCredentialsRepository,
+        main_graph: MultiDiGraph[str] | None = None,
     ) -> None:
         self._action_provider: ActionProvider = action_provider
         self._history: list[Observation] = []
-        self._main_graph: MultiDiGraph[str] = nx.MultiDiGraph()
-        self._main_graph.add_node("app.example.com", kind=NodeType.DOMAIN)
+        self._main_graph: MultiDiGraph[str] = (
+            main_graph if main_graph is not None else MultiDiGraph()
+        )
         plot_graph(
             self._main_graph,
             "Situation initiale : on s interesse au domaine app.example.com",

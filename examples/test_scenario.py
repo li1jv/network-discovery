@@ -1,8 +1,11 @@
 from unittest.mock import Mock
 
+from networkx import MultiDiGraph
+
 from application.discovery_session import DiscoverySession
 from domain.acion_provider import ActionProvider
 from domain.credentials.ssh_credentials_repository import SshCredentialsRepository
+from domain.types import NodeType
 from infrastructure.actions.inspect_host_network_factory import (
     InspectHostNetworkFactory,
 )
@@ -169,8 +172,12 @@ action_provider = ActionProvider(
 # Création du domaine étudié
 
 # Résolution DNS--------------------------------------------------------------------------------------
+main_graph: MultiDiGraph[str] = MultiDiGraph()
+main_graph.add_node("app.example.com", kind=NodeType.DOMAIN)
 
-discovery_session = DiscoverySession(action_provider, ssh_credentials_repository)
+discovery_session = DiscoverySession(
+    action_provider, ssh_credentials_repository, main_graph
+)
 discovery_session.run()
 # Scénario de test-------------------------------------------------------------
 """
