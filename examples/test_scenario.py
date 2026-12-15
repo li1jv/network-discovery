@@ -1,3 +1,4 @@
+import sys
 from unittest.mock import Mock
 
 from networkx import MultiDiGraph
@@ -11,6 +12,7 @@ from infrastructure.actions.inspect_host_network_factory import (
 )
 from infrastructure.actions.resolve_dns_factory import ResolveDnsFactory
 from infrastructure.actions.scan_neighbors_factory import ScanNeighborsFactory
+from infrastructure.save_graph.save_graph import upload
 
 # Initialisation
 ssh_credentials_repository = SshCredentialsRepository()
@@ -172,8 +174,12 @@ action_provider = ActionProvider(
 # Création du domaine étudié
 
 # Résolution DNS--------------------------------------------------------------------------------------
-main_graph: MultiDiGraph[str] = MultiDiGraph()
-main_graph.add_node("app.example.com", kind=NodeType.DOMAIN)
+first_argument = sys.argv[1] if len(sys.argv) > 1 else None
+if first_argument is not None:
+    main_graph = upload(first_argument)
+else:
+    main_graph: MultiDiGraph[str] = MultiDiGraph()
+    main_graph.add_node("app.example.com", kind=NodeType.DOMAIN)
 
 discovery_session = DiscoverySession(
     action_provider, ssh_credentials_repository, main_graph

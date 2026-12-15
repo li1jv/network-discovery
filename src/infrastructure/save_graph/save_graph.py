@@ -9,7 +9,7 @@ from networkx import MultiDiGraph
 def save_graph(graph: MultiDiGraph[str]) -> str:
     directory = Path("saved_outputs")
     directory.mkdir(parents=True, exist_ok=True)
-    filename = directory / f"history_{datetime.now():%Y%m%d_%H%M%S_%f}.json"
+    filename = directory / f"graph_{datetime.now():%Y%m%d_%H%M%S_%f}.json"
     save(graph, str(filename))
     return str(filename)
 
