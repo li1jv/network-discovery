@@ -1,31 +1,18 @@
-import json
-import re
-import sys
-from datetime import datetime
-from pathlib import Path
 from unittest.mock import Mock
 
-import networkx as nx
-from prompt_toolkit import prompt
-from prompt_toolkit.completion import WordCompleter
-from rich.console import Console
-from rich.table import Table
+from networkx import MultiDiGraph
 
+from application.discovery_session import DiscoverySession
 from domain.acion_provider import ActionProvider
-from domain.credentials.ssh_credentials import SshCredentials
 from domain.credentials.ssh_credentials_repository import SshCredentialsRepository
-from domain.merge_graph import merge_graphs
-from domain.observation_to_graph import observation_to_graph
 from domain.types import NodeType
 from infrastructure.actions.inspect_host_network_factory import (
     InspectHostNetworkFactory,
 )
 from infrastructure.actions.resolve_dns_factory import ResolveDnsFactory
 from infrastructure.actions.scan_neighbors_factory import ScanNeighborsFactory
-from infrastructure.visualisation.plot_graph import plot_graph
 
 # Initialisation
-main_graph = nx.MultiDiGraph()
 ssh_credentials_repository = SshCredentialsRepository()
 
 ip_a_runner = Mock()
@@ -183,117 +170,15 @@ action_provider = ActionProvider(
     scan_neighbors_factory,
 )
 # Création du domaine étudié
-main_graph.add_node("app.example.com", kind=NodeType.DOMAIN)
-plot_graph(main_graph, "Situation initiale : on s interesse au domaine app.example.com")
 
 # Résolution DNS--------------------------------------------------------------------------------------
-history = []
+main_graph: MultiDiGraph[str] = MultiDiGraph()
+main_graph.add_node("app.example.com", kind=NodeType.DOMAIN)
 
-console = Console()
-print("resolve_dns app.example.com")
-print("93.184.216.34")
-print("93.184.216.35")
-
-while True:
-    action_provider.update(main_graph)
-
-    actions = action_provider.getList()
-
-    console.print()
-    console.rule(
-        f"[bold cyan]Available actions ({len(actions)})",
-        align="left",
-        style="cyan",
-    )
-
-    if actions:
-        for index, action in enumerate(actions, start=1):
-            console.print(f"  [dim]{index:02}[/dim]  {action}")
-    else:
-        console.print("  [dim]No available actions[/dim]")
-
-    console.print("\n[dim]Tab: autocomplete · exit: quit[/dim]")
-    completer = WordCompleter(
-        action_provider.getList() + ["exit", "add_credentials"], sentence=True
-    )
-
-    command = prompt(
-        "> ",
-        completer=completer,
-        complete_while_typing=True,
-    )
-    if command == "exit":
-        table = Table(title="Recapitulatif")
-
-        table.add_column("ID", style="cyan")
-        table.add_column("Observed at", style="green")
-        table.add_column("Command", style="yellow")
-        table.add_column("Output", max_width=60, overflow="ellipsis", no_wrap=True)
-
-        for element in history:
-            table.add_row(
-                str(element.id),
-                str(element.observed_at),
-                str(element.command),
-                str(element.output).replace("\n", " "),
-            )
-
-        console.print(table)
-        directory = Path("saved_outputs")
-        directory.mkdir(parents=True, exist_ok=True)
-
-        filename = directory / f"history_{datetime.now():%Y%m%d_%H%M%S_%f}.json"
-
-        console.print("data saved in {filename.absolute()}")
-        data = [
-            {
-                "id": str(element.id),
-                "observed_at": str(element.observed_at),
-                "command": str(element.command),
-                "output": str(element.output),
-            }
-            for element in history
-        ]
-
-        with filename.open("w", encoding="utf-8") as file:
-            json.dump(data, file, indent=4, ensure_ascii=False)
-
-        sys.exit(0)
-    elif match := re.fullmatch(r"add_credentials\s+(\S+)\s+(\S+)\s+(\S+)", command):
-        ip, login, password = match.groups()
-        if ip and login and password:
-            ssh_credentials_repository.add(
-                SshCredentials(ip=ip, login=login, password=password)
-            )
-        else:
-            print("ip, login, and password must be defined")
-    else:
-        try:
-            observation = action_provider.getAction(command).run()
-            history.append(observation)
-            dns_graph = observation_to_graph(observation)
-            main_graph = merge_graphs(main_graph, dns_graph)
-            plot_graph(main_graph, "On fait la résolution DNS de app.example.com")
-
-            table = Table(title="Observations")
-
-            table.add_column("ID", style="cyan")
-            table.add_column("Observed at", style="green")
-            table.add_column("Command", style="yellow")
-            table.add_column("Output", max_width=60, overflow="ellipsis", no_wrap=True)
-
-            table.add_row(
-                str(observation.id),
-                str(observation.observed_at),
-                str(observation.command),
-                str(observation.output).replace("\n", " "),
-            )
-
-            console.print(table)
-        except ValueError as e:
-            print(e)
-
-
+discovery_session = DiscoverySession(
+    action_provider, ssh_credentials_repository, main_graph
+)
+discovery_session.run()
 # Scénario de test-------------------------------------------------------------
 """
 resolve_dns app.example.com
