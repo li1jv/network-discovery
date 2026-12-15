@@ -47,7 +47,14 @@ def merge_graphs(
         node_mapping[node] = equivalent_node if equivalent_node is not None else node
 
     for node, attributes in merged_graph.nodes(data=True):
-        base_graph.add_node(node_mapping[node], **attributes)
+        target_node = node_mapping[node]
+
+        target_status = "unexpected"
+        if target_node in base_graph:
+            target_status = "confirmed"
+
+        base_graph.add_node(target_node, **attributes)
+        base_graph.nodes[target_node]["observation_status"] = target_status
     for source, target, key, attributes in merged_graph.edges(keys=True, data=True):
         source = node_mapping[source]
         target = node_mapping[target]
