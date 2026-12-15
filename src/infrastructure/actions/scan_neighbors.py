@@ -19,7 +19,7 @@ class ScanNeighbors:
         return "discover_hosts " + self._ip + " " + self._cidr
 
     def run(self) -> NeighborsObservation:
-        output = self._runner.scan(self._ip)
+        output = self._runner.scan(self._ip, self._cidr)
         root = ET.fromstring(output)
         observation = NeighborsObservation(cidr=self._cidr)
         for host in root.findall("./host"):
