@@ -196,7 +196,23 @@ print("93.184.216.35")
 
 while True:
     action_provider.update(main_graph)
-    print(action_provider)
+
+    actions = action_provider.getList()
+
+    console.print()
+    console.rule(
+        f"[bold cyan]Available actions ({len(actions)})",
+        align="left",
+        style="cyan",
+    )
+
+    if actions:
+        for index, action in enumerate(actions, start=1):
+            console.print(f"  [dim]{index:02}[/dim]  {action}")
+    else:
+        console.print("  [dim]No available actions[/dim]")
+
+    console.print("\n[dim]Tab: autocomplete · exit: quit[/dim]")
     completer = WordCompleter(
         action_provider.getList() + ["exit", "add_credentials"], sentence=True
     )
@@ -228,6 +244,7 @@ while True:
 
         filename = directory / f"history_{datetime.now():%Y%m%d_%H%M%S_%f}.json"
 
+        console.print("data saved in {filename.absolute()}")
         data = [
             {
                 "id": str(element.id),
