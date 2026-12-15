@@ -29,4 +29,6 @@ def upload(filename: str) -> MultiDiGraph[str]:
     if not isinstance(graph, MultiDiGraph):
         raise TypeError("Expected a MultiDiGraph")
 
+    for node, attributes in graph.nodes(data=True):
+        attributes["observation_status"] = "expected"
     return graph
