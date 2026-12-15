@@ -34,5 +34,3 @@ def plot_graph(graph: nx.MultiDiGraph[str], title: str = "Network") -> None:
 
     net.write_html(str(OUTPUT), notebook=False, open_browser=False)
     webbrowser.open(OUTPUT.as_uri())
-
-    input("Press ENTER to continue...")

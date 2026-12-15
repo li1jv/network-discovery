@@ -11,7 +11,12 @@ from domain.types import NodeType, RelationshipType
 
 
 def test_dns_observation_can_be_represented_as_graph():
-    observation = DnsObservation(domain="app.exemple.com", addresses=["192.0.0.10"])
+    observation = DnsObservation(
+        command="command",
+        output="output",
+        domain="app.exemple.com",
+        addresses=["192.0.0.10"],
+    )
 
     graph = observation_to_graph(observation)
 
@@ -32,6 +37,8 @@ def test_dns_observation_can_be_represented_as_graph():
 
 def test_scan_neighbor_information_can_be_represented_as_graph():
     observation = NeighborsObservation(
+        command="command",
+        output="output",
         cidr="192.168.1.0/24",
         hosts=[
             DiscoveredHost(
@@ -59,6 +66,8 @@ def test_scan_neighbor_information_can_be_represented_as_graph():
 
 def test_inspect_host_network_can_be_represented_as_graph():
     observation = HostNetworkObservation(
+        command="command",
+        output="output",
         host_ip_address="192.0.0.1",
         interfaces=[
             NetworkInterface(

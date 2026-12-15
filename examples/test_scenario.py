@@ -1,10 +1,15 @@
+import json
 import re
 import sys
+from datetime import datetime
+from pathlib import Path
 from unittest.mock import Mock
 
 import networkx as nx
 from prompt_toolkit import prompt
 from prompt_toolkit.completion import WordCompleter
+from rich.console import Console
+from rich.table import Table
 
 from domain.acion_provider import ActionProvider
 from domain.credentials.ssh_credentials import SshCredentials
@@ -182,6 +187,9 @@ main_graph.add_node("app.example.com", kind=NodeType.DOMAIN)
 plot_graph(main_graph, "Situation initiale : on s interesse au domaine app.example.com")
 
 # Résolution DNS--------------------------------------------------------------------------------------
+history = []
+
+console = Console()
 print("resolve_dns app.example.com")
 print("93.184.216.34")
 print("93.184.216.35")
@@ -199,6 +207,40 @@ while True:
         complete_while_typing=True,
     )
     if command == "exit":
+        table = Table(title="Recapitulatif")
+
+        table.add_column("ID", style="cyan")
+        table.add_column("Observed at", style="green")
+        table.add_column("Command", style="yellow")
+        table.add_column("Output", max_width=60, overflow="ellipsis", no_wrap=True)
+
+        for element in history:
+            table.add_row(
+                str(element.id),
+                str(element.observed_at),
+                str(element.command),
+                str(element.output).replace("\n", " "),
+            )
+
+        console.print(table)
+        directory = Path("saved_outputs")
+        directory.mkdir(parents=True, exist_ok=True)
+
+        filename = directory / f"history_{datetime.now():%Y%m%d_%H%M%S_%f}.json"
+
+        data = [
+            {
+                "id": str(element.id),
+                "observed_at": str(element.observed_at),
+                "command": str(element.command),
+                "output": str(element.output),
+            }
+            for element in history
+        ]
+
+        with filename.open("w", encoding="utf-8") as file:
+            json.dump(data, file, indent=4, ensure_ascii=False)
+
         sys.exit(0)
     elif match := re.fullmatch(r"add_credentials\s+(\S+)\s+(\S+)\s+(\S+)", command):
         ip, login, password = match.groups()
@@ -211,9 +253,26 @@ while True:
     else:
         try:
             observation = action_provider.getAction(command).run()
+            history.append(observation)
             dns_graph = observation_to_graph(observation)
             main_graph = merge_graphs(main_graph, dns_graph)
             plot_graph(main_graph, "On fait la résolution DNS de app.example.com")
+
+            table = Table(title="Observations")
+
+            table.add_column("ID", style="cyan")
+            table.add_column("Observed at", style="green")
+            table.add_column("Command", style="yellow")
+            table.add_column("Output", max_width=60, overflow="ellipsis", no_wrap=True)
+
+            table.add_row(
+                str(observation.id),
+                str(observation.observed_at),
+                str(observation.command),
+                str(observation.output).replace("\n", " "),
+            )
+
+            console.print(table)
         except ValueError as e:
             print(e)
 
