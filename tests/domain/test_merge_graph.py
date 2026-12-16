@@ -101,6 +101,22 @@ def test_merge_two_similar_nodes_with_different_edge():
     )
 
 
+def test_observation_status():
+    graph = nx.MultiDiGraph()
+    graph.add_node("10.0.0.1", observation_status="expected")
+    graph.add_node("10.0.0.2", observation_status="expected")
+
+    graph_to_merge = nx.MultiDiGraph()
+    graph_to_merge.add_node("10.0.0.2")
+    graph_to_merge.add_node("10.0.0.3")
+
+    resulting_graph = merge_graphs(graph, graph_to_merge)
+
+    assert resulting_graph.nodes["10.0.0.1"]["observation_status"] == "expected"
+    assert resulting_graph.nodes["10.0.0.2"]["observation_status"] == "confirmed"
+    assert resulting_graph.nodes["10.0.0.3"]["observation_status"] == "unexpected"
+
+
 def test_merge_different_nodes():
     graph = nx.MultiDiGraph()
     graph.add_node("192.0.0.10", kind=NodeType.IP_ADDRESS)

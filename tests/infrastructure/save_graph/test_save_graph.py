@@ -25,4 +25,8 @@ def test_save() -> None:
         filename = file.name
         save(graph, filename)
         loaded_graph = upload(filename)
+
+        for node, attributes in loaded_graph.nodes(data=True):
+            assert attributes["observation_status"] == "expected"
+            attributes.pop("observation_status", None)
         assert nx.utils.graphs_equal(graph, loaded_graph)
