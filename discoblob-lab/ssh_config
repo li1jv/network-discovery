@@ -1,0 +1,25 @@
+# Configuration SSH du lab. À utiliser depuis le dossier discoblob-lab/ :  ssh -F ssh_config web01
+# Les clés d'hôte changent à chaque recréation des conteneurs : on ne les mémorise pas (lab uniquement).
+Host bastion srv web01 db01 sonde01
+    User lab
+    IdentityFile keys/lab_ed25519
+    IdentitiesOnly yes
+    StrictHostKeyChecking no
+    UserKnownHostsFile /dev/null
+    LogLevel ERROR
+
+Host bastion
+    HostName 127.0.0.1
+    Port 2222
+
+Host srv web01 db01 sonde01
+    ProxyJump bastion
+
+Host srv
+    HostName 10.10.0.5
+Host web01
+    HostName 10.10.0.10
+Host db01
+    HostName 10.10.0.20
+Host sonde01
+    HostName 10.10.0.200

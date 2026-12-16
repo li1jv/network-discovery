@@ -1,0 +1,7 @@
+{
+  "authorized_by": "RSSI du lab (exemple)",
+  "reference": "LAB-DOCKER-2026-001",
+  "cidrs": ["10.10.0.0/25"],
+  "valid_until": "2027-06-30T23:59:59Z",
+  "profile": "lab"
+}

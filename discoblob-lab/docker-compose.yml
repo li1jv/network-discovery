@@ -1,0 +1,122 @@
+# Lab local DiscoBlob : nœuds joignables en SSH sur un réseau Docker INTERNE (aucune sortie Internet).
+# ⚠ À n'utiliser qu'en environnement isolé. Voir README.md.
+#
+#   127.0.0.1:2222 (hôte) -> bastion   seul point d'entrée SSH, rebond vers les nœuds (ssh -J)
+#   10.10.0.5    srv       nœud où déposer le serveur DiscoBlob              SSH
+#   10.10.0.10   web01     nœud géré : 22, 443 + 8080 non documenté,
+#                          balise vers 10.10.0.66:4444                       SSH
+#   10.10.0.20   db01      nœud géré : 22, 5432, Redis local, 2375 redirigé  SSH
+#   10.10.0.30   files01   déclaré dans le référentiel, volontairement ABSENT
+#   10.10.0.66   intrus    non référencé : faux telnet 23, faux C2 4444      pas de SSH
+#   10.10.0.200  sonde01   nœud sonde : nmap, Scapy                          SSH
+#   10.10.0.250  bastion
+#   10.10.0.254  passerelle Docker (= votre machine), hors du périmètre de scan
+
+name: discoblob-lab
+
+x-build: &build
+  context: ./images
+  dockerfile: Dockerfile
+
+x-node: &node
+  init: true
+  restart: unless-stopped
+  pull_policy: build                     # images locales, jamais tirées d'un registre
+  volumes:
+    - {type: bind, source: ./keys/lab_ed25519.pub, target: /run/lab/authorized_keys, read_only: true, bind: {create_host_path: false}}
+
+networks:
+  lab:
+    internal: true                       # pas de route vers l'extérieur
+    ipam:
+      config:
+        - subnet: 10.10.0.0/24
+          gateway: 10.10.0.254
+  db01-backend:                          # réseau privé entre db01 et le leurre 2375
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.20.0/29
+  access:                                # seul réseau non interne : publie le SSH du bastion sur l'hôte
+    ipam:
+      config:
+        - subnet: 172.30.21.0/29
+
+services:
+  bastion:
+    <<: *node
+    image: discoblob-lab/bastion:latest
+    build: {<<: *build, target: bastion}
+    hostname: bastion
+    ports: ["127.0.0.1:2222:22"]         # uniquement en local sur l'hôte
+    networks:
+      lab: {ipv4_address: 10.10.0.250}
+      access: {}
+
+  srv:
+    <<: *node
+    image: discoblob-lab/srv:latest
+    build: {<<: *build, target: srv}
+    hostname: srv
+    volumes:
+      - {type: bind, source: ./keys/lab_ed25519.pub, target: /run/lab/authorized_keys, read_only: true, bind: {create_host_path: false}}
+      - ./config:/opt/lab/config:ro
+    networks:
+      lab: {ipv4_address: 10.10.0.5, mac_address: "52:54:00:aa:00:05"}
+
+  web01:
+    <<: *node
+    image: discoblob-lab/web01:latest
+    build: {<<: *build, target: web01}
+    hostname: web01
+    depends_on: [db01, intrus]
+    networks:
+      lab: {ipv4_address: 10.10.0.10, mac_address: "52:54:00:aa:00:10"}
+
+  db01:
+    <<: *node
+    image: discoblob-lab/db01:latest
+    build: {<<: *build, target: db01}
+    hostname: db01
+    depends_on: [leurre]
+    cap_add: [NET_ADMIN]                 # règle DNAT 2375 -> leurre
+    sysctls:
+      net.ipv4.ip_forward: "1"
+    networks:
+      lab: {ipv4_address: 10.10.0.20, mac_address: "52:54:00:aa:00:20"}
+      db01-backend: {ipv4_address: 172.30.20.2}
+
+  sonde01:
+    <<: *node
+    image: discoblob-lab/sonde01:latest
+    build: {<<: *build, target: sonde}
+    hostname: sonde01
+    cap_add: [NET_RAW]                   # écoute ARP (Scapy) et découverte ARP de nmap
+    volumes:
+      - {type: bind, source: ./keys/lab_ed25519.pub, target: /run/lab/authorized_keys, read_only: true, bind: {create_host_path: false}}
+      - ./config:/opt/lab/config:ro
+    networks:
+      lab: {ipv4_address: 10.10.0.200, mac_address: "52:54:00:aa:00:c8"}
+
+  # --- accessoires du scénario (pas de SSH, pas d'agent)
+  intrus:
+    image: discoblob-lab/leurre:latest
+    build: {<<: *build, target: leurre}
+    pull_policy: build
+    init: true
+    restart: unless-stopped
+    hostname: intrus
+    command: ["python3", "/opt/lab/fake_services.py"]
+    networks:
+      lab: {ipv4_address: 10.10.0.66, mac_address: "de:ad:be:ef:00:66"}
+
+  leurre:
+    image: discoblob-lab/leurre:latest
+    pull_policy: never                   # même image que « intrus », construite une seule fois
+    depends_on: [intrus]
+    init: true
+    restart: unless-stopped
+    hostname: leurre
+    command: ["python3", "/opt/lab/docker_api_decoy.py"]
+    networks:
+      db01-backend: {ipv4_address: 172.30.20.3}

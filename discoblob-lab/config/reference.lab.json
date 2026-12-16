@@ -1,0 +1,115 @@
+{
+  "name": "cmdb-lab-docker-v1",
+  "description": "Référentiel attendu du lab local (inventaire + matrice de flux). Données fictives, réseau isolé 10.10.0.0/24. Le serveur DiscoBlob est documenté sur 8000 (HTTP, premiers essais) et 8443 (mTLS).",
+  "assets": [
+    {
+      "hostname": "discoblob-server",
+      "ips": [
+        "10.10.0.5"
+      ],
+      "macs": [
+        "52:54:00:aa:00:05"
+      ],
+      "role": "serveur central DiscoBlob",
+      "criticality": "medium",
+      "services": [
+        "8000/tcp",
+        "8443/tcp"
+      ]
+    },
+    {
+      "hostname": "web01",
+      "ips": [
+        "10.10.0.10"
+      ],
+      "macs": [
+        "52:54:00:aa:00:10"
+      ],
+      "role": "frontal web",
+      "criticality": "medium",
+      "services": [
+        "22/tcp",
+        "443/tcp"
+      ]
+    },
+    {
+      "hostname": "db01",
+      "ips": [
+        "10.10.0.20"
+      ],
+      "macs": [
+        "52:54:00:aa:00:20"
+      ],
+      "role": "base PostgreSQL",
+      "criticality": "high",
+      "services": [
+        "22/tcp",
+        "5432/tcp"
+      ]
+    },
+    {
+      "hostname": "files01",
+      "ips": [
+        "10.10.0.30"
+      ],
+      "macs": [
+        "52:54:00:aa:00:30"
+      ],
+      "role": "serveur de fichiers",
+      "criticality": "high",
+      "services": [
+        "22/tcp",
+        "445/tcp"
+      ]
+    },
+    {
+      "hostname": "sonde01",
+      "ips": [
+        "10.10.0.200"
+      ],
+      "macs": [
+        "52:54:00:aa:00:c8"
+      ],
+      "role": "sonde de découverte (ARP + nmap autorisé)",
+      "criticality": "low",
+      "services": []
+    }
+  ],
+  "flows": [
+    {
+      "src": "10.10.0.10",
+      "dst": "10.10.0.20",
+      "port": 5432
+    },
+    {
+      "src": "10.10.0.10",
+      "dst": "10.10.0.5",
+      "port": 8000
+    },
+    {
+      "src": "10.10.0.10",
+      "dst": "10.10.0.5",
+      "port": 8443
+    },
+    {
+      "src": "10.10.0.20",
+      "dst": "10.10.0.5",
+      "port": 8000
+    },
+    {
+      "src": "10.10.0.20",
+      "dst": "10.10.0.5",
+      "port": 8443
+    },
+    {
+      "src": "10.10.0.200",
+      "dst": "10.10.0.5",
+      "port": 8000
+    },
+    {
+      "src": "10.10.0.200",
+      "dst": "10.10.0.5",
+      "port": 8443
+    }
+  ]
+}

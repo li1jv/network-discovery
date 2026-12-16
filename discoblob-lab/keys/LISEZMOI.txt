@@ -1,0 +1,1 @@
+Placer ici la clé SSH du lab : ssh-keygen -t ed25519 -N '' -C discoblob-lab -f keys/lab_ed25519
