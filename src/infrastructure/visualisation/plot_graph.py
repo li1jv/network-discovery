@@ -4,15 +4,15 @@ from pathlib import Path
 import networkx as nx
 from pyvis.network import Network  # type: ignore[import-untyped]
 
-from domain.types import NodeType
-
-from .node_style import NODE_STYLES
+from .node_style import get_node_color, get_node_size
 
 OUTPUT = Path("/tmp/network-poc.html")
 BASE_SIZE = 24
 
 
-def plot_graph(graph: nx.MultiDiGraph[str], title: str = "Network") -> None:
+def plot_graph(
+    graph: nx.MultiDiGraph[str], title: str = "Network", colorMode: str = "kind"
+) -> None:
     net = Network(
         height="850px",
         width="100%",
@@ -26,11 +26,8 @@ def plot_graph(graph: nx.MultiDiGraph[str], title: str = "Network") -> None:
             print(f"Type: {type(node_id)}")
     net.from_nx(graph)
     for node in net.nodes:
-        node_type = NodeType(node["kind"])
-        style = NODE_STYLES[node_type]
-
-        node["color"] = style.color
-        node["size"] = BASE_SIZE * style.size_ratio
+        node["color"] = get_node_color(node, colorMode)
+        node["size"] = BASE_SIZE * get_node_size(node)
 
     net.write_html(str(OUTPUT), notebook=False, open_browser=False)
     webbrowser.open(OUTPUT.as_uri())

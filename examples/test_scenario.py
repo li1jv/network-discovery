@@ -161,7 +161,7 @@ scan_response_11 = """
 
 scan_responses = {"10.2.4.25": scan_response_10, "10.2.4.23": scan_response_11}
 
-neighbors_nmap_runner.scan.side_effect = lambda ip: scan_responses[ip]
+neighbors_nmap_runner.scan.side_effect = lambda ip, _: scan_responses[ip]
 
 scan_neighbors_factory = ScanNeighborsFactory(neighbors_nmap_runner)
 
@@ -177,12 +177,14 @@ action_provider = ActionProvider(
 first_argument = sys.argv[1] if len(sys.argv) > 1 else None
 if first_argument is not None:
     main_graph = upload(first_argument)
+    color_mode = "observation_status"
 else:
     main_graph: MultiDiGraph[str] = MultiDiGraph()
     main_graph.add_node("app.example.com", kind=NodeType.DOMAIN)
+    color_mode = "kind"
 
 discovery_session = DiscoverySession(
-    action_provider, ssh_credentials_repository, main_graph
+    action_provider, ssh_credentials_repository, main_graph, color_mode
 )
 discovery_session.run()
 # Scénario de test-------------------------------------------------------------

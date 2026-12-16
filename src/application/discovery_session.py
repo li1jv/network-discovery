@@ -21,16 +21,15 @@ class DiscoverySession:
         action_provider: ActionProvider,
         ssh_credentials_repository: SshCredentialsRepository,
         main_graph: MultiDiGraph[str] | None = None,
+        color_mode: str = "kind",
     ) -> None:
         self._action_provider: ActionProvider = action_provider
         self._history: list[Observation] = []
         self._main_graph: MultiDiGraph[str] = (
             main_graph if main_graph is not None else MultiDiGraph()
         )
-        plot_graph(
-            self._main_graph,
-            "Situation initiale : on s interesse au domaine app.example.com",
-        )
+        self._color_mode = color_mode
+        plot_graph(self._main_graph, "Network", self._color_mode)
         self._console_cli = ConsoleCli()
         self._ssh_credentials_repository = ssh_credentials_repository
 
@@ -83,9 +82,7 @@ class DiscoverySession:
                     self._history.append(observation)
                     dns_graph = observation_to_graph(observation)
                     self._main_graph = merge_graphs(self._main_graph, dns_graph)
-                    plot_graph(
-                        self._main_graph, "On fait la résolution DNS de app.example.com"
-                    )
+                    plot_graph(self._main_graph, "Network", self._color_mode)
 
                     self._console_cli.print_observation_table(
                         [observation], "Observation"
